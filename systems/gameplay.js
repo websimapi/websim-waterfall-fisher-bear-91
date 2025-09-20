@@ -60,6 +60,7 @@ function grabAndThrow(fish, bear) {
     const arm = bear.getObjectByName(side==='right'?'rightArm':'leftArm') || bear.getObjectByName(side==='right'?'leftArm':'rightArm');
     if (!arm || !arm.rotation) return;
     const isRight = arm?.name === 'rightArm';
+    const dir = isRight ? 1 : -1; // +X for right-hand throws, -X for left-hand
     fish.userData.velocity.set(0,0,0); fish.userData.pattern = 'held';
     if (fish.parent) fish.parent.remove(fish); hand.add(fish);
     fish.position.set(0.08 * (isRight?1:-1), -0.35, 0.30);
@@ -81,7 +82,6 @@ function grabAndThrow(fish, bear) {
     fish.userData.heldWiggle=heldTw;
     const bend1 = new TWEEN.Tween(bear.rotation).to({ x: -0.28 }, 140).easing(easeInOut);
     const prep  = new TWEEN.Tween(arm.rotation).to({ x: -0.6 }, 140).easing(easeInOut);
-    const hold  = new TWEEN.Tween(arm.rotation).to({ x: -0.6 }, 350).easing(easeInOut); // hold pose so fish can wiggle
     const throwTw = new TWEEN.Tween(arm.rotation).to({ x: 1.25 }, 180).easing(easeOut).onStart(()=>{
         hand.updateMatrixWorld(true);
         fish.updateMatrixWorld(true);
@@ -91,12 +91,11 @@ function grabAndThrow(fish, bear) {
         if (fish.parent) hand.remove(fish), scene.add(fish);
         fish.position.copy(wp); fish.quaternion.copy(wq);
         fish.userData.thrown = true;
-        const dir = isRight?1:-1;
+        fish.userData.pattern = 'thrown'; // ensure update loop applies throw physics
         fish.userData.velocity = new THREE.Vector3(0.22*dir, 0.36, 0.06);
         fish.userData.angularVel = new THREE.Vector3((Math.random()*0.8-0.4), (Math.random()*1.6-0.8)*dir, (Math.random()*1.0-0.5));
         playSFX(sounds.whoosh);
     });
     const recover = new TWEEN.Tween(bear.rotation).to({ x: 0 }, 220).easing(easeOut);
-    bend1.start(); prep.start(); bend1.chain(recover); 
-    prep.chain(hold); hold.chain(throwTw);
+    bend1.start(); prep.start(); bend1.chain(recover); prep.chain(throwTw);
 }
