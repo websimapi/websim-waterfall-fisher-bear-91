@@ -94,7 +94,7 @@ export function createOrUpdateShowcase() {
         showcaseFish.rotation.set(-Math.PI/6, Math.PI/2, Math.PI);
         showcaseFish.scale.set(0.5, 0.5, 0.5);
         showcaseFish.visible = true;
-        // ensure no culling on attached fish
+        if (showcaseFish.userData) showcaseFish.userData.pattern = 'held';
         showcaseFish.traverse((o) => { if (o.isMesh || o.isGroup) o.frustumCulled = false; });
         console.log("[SHOWCASE] Fish attached to hand anchor");
     }
@@ -131,11 +131,11 @@ export function setupShowcaseAnimation() {
               const tailSwing = Math.sin(phase) * 0.14;
               if (ud.tailV) ud.tailV.rotation.y = tailSwing;
               if (ud.tailH) ud.tailH.rotation.y = tailSwing;
-              if (ud.segments) {
-                  for (const s of ud.segments) {
-                      const ramp = Math.min(1, Math.max(0, (s.phase - 0.55) / 0.4));
-                      const amp = (ud.wiggleRotAmp ? ud.wiggleRotAmp * 0.45 : 0.14) * ramp;
-                      s.mesh.rotation.y = (s.baseRotY || 0) + Math.sin(phase + s.phase * Math.PI) * amp;
+              if (ud.bones && ud.boneCount) {
+                  for (let i = 0; i < ud.bones.length; i++) {
+                      const t = i / (ud.boneCount - 1);
+                      const weight = Math.pow(THREE.MathUtils.smoothstep(t, 0.2, 1.0), 1.35);
+                      ud.bones[i].rotation.y = Math.sin(phase + t * Math.PI * 1.6) * (ud.wiggleRotAmp || 0.24) * 0.45 * weight;
                   }
               }
           })

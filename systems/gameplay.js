@@ -1,3 +1,5 @@
+
+```javascript
 import * as THREE from 'three';
 import { scene } from '../scene.js';
 import { getHandAnchor } from '../entities/bear.js';
@@ -71,9 +73,15 @@ function grabAndThrow(fish, bear) {
     // start passive wiggle while held
     const wig={t:0}, ease=(TWEEN.Easing?.Sine?.InOut)||((k)=>k);
     const heldTw=new TWEEN.Tween(wig).to({t:Math.PI*2},900).easing(ease).onUpdate(()=>{
-      const ud=fish.userData||{}, ts=Math.sin(wig.t)*0.14;
+      const ud=fish.userData||{}, ph=wig.t, ts=Math.sin(ph)*0.14;
       if(ud.tailV) ud.tailV.rotation.y=ts; if(ud.tailH) ud.tailH.rotation.y=ts;
-      if(ud.segments){ for(const s of ud.segments){ const ramp=Math.min(1,Math.max(0,(s.phase-0.55)/0.4)), amp=(ud.wiggleRotAmp?ud.wiggleRotAmp*0.45:0.14)*ramp; s.mesh.rotation.y=(s.baseRotY||0)+Math.sin(wig.t+s.phase*Math.PI)*amp; } }
+      if(ud.bones && ud.boneCount){
+        for(let i=0;i<ud.bones.length;i++){
+          const t=i/(ud.boneCount-1);
+          const w=Math.pow(THREE.MathUtils.smoothstep(t,0.2,1.0),1.35);
+          ud.bones[i].rotation.y=Math.sin(ph+t*Math.PI*1.6)*(ud.wiggleRotAmp||0.24)*0.45*w;
+        }
+      }
     }).repeat(Infinity).yoyo(true).start();
     fish.userData.heldWiggle=heldTw;
     const bend1 = new TWEEN.Tween(bear.rotation).to({ x: -0.28 }, 140).easing(easeInOut);
