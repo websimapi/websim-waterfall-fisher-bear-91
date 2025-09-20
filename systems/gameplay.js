@@ -67,18 +67,18 @@ function grabAndThrow(fish, bear) {
     fish.rotation.set(-Math.PI/6, isRight?Math.PI/2:-Math.PI/2, Math.PI);
     const easeInOut = (TWEEN.Easing && TWEEN.Easing.Sine && TWEEN.Easing.Sine.InOut) || ((k)=>k);
     const easeOut = (TWEEN.Easing && TWEEN.Easing.Sine && TWEEN.Easing.Sine.Out) || ((k)=>k);
-    const wig={t:0}, ease=(TWEEN.Easing?.Sine?.InOut)||((k)=>k);
-    const heldTw=new TWEEN.Tween(wig).to({t:Math.PI*2},900).easing(ease).onUpdate(()=>{
-      const ud=fish.userData||{}, ph=wig.t, ts=Math.sin(ph)*0.14;
+    const wig={t:0}, lin=(TWEEN.Easing?.Linear?.None)||((k)=>k);
+    const heldTw=new TWEEN.Tween(wig).to({t:Math.PI*2},900).easing(lin).onUpdate(()=>{
+      const ud=fish.userData||{}, ph=wig.t, ts=Math.sin(ph)*0.18;
       if(ud.tailV) ud.tailV.rotation.y=ts; if(ud.tailH) ud.tailH.rotation.y=ts;
       if(ud.bones && ud.boneCount){
         for(let i=0;i<ud.bones.length;i++){
           const t=i/(ud.boneCount-1);
           const w=Math.pow(THREE.MathUtils.smoothstep(t,0.2,1.0),1.35);
-          ud.bones[i].rotation.y=Math.sin(ph+t*Math.PI*1.6)*(ud.wiggleRotAmp||0.24)*0.45*w;
+          ud.bones[i].rotation.y=Math.sin(ph+t*Math.PI*1.6)*(ud.wiggleRotAmp||0.24)*0.75*w;
         }
       }
-    }).repeat(Infinity).yoyo(true).start();
+    }).repeat(Infinity).onRepeat(()=>{ wig.t=0; }).start();
     fish.userData.heldWiggle=heldTw;
     const bend1 = new TWEEN.Tween(bear.rotation).to({ x: -0.28 }, 140).easing(easeInOut);
     const prep  = new TWEEN.Tween(arm.rotation).to({ x: -0.6 }, 140).easing(easeInOut);

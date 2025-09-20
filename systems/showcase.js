@@ -120,26 +120,27 @@ export function setupShowcaseAnimation() {
     if (showcaseFish) {
         // lock fish at hand; animate only tail + body segments for a held wiggle
         const wiggle = { t: 0 };
+        const lin = (TWEEN.Easing?.Linear?.None) || ((k)=>k);
         const tw = new TWEEN.Tween(wiggle)
           .to({ t: Math.PI * 2 }, 1200)
-          .easing(easingInOut)
+          .easing(lin)
           .onUpdate(() => {
               if (!showcaseFish) { try { tw.stop(); } catch {} return; }
               const ud = showcaseFish.userData || {};
               const phase = wiggle.t;
-              const tailSwing = Math.sin(phase) * 0.14;
+              const tailSwing = Math.sin(phase) * 0.18;
               if (ud.tailV) ud.tailV.rotation.y = tailSwing;
               if (ud.tailH) ud.tailH.rotation.y = tailSwing;
               if (ud.bones && ud.boneCount) {
                   for (let i = 0; i < ud.bones.length; i++) {
                       const t = i / (ud.boneCount - 1);
                       const weight = Math.pow(THREE.MathUtils.smoothstep(t, 0.2, 1.0), 1.35);
-                      ud.bones[i].rotation.y = Math.sin(phase + t * Math.PI * 1.6) * (ud.wiggleRotAmp || 0.24) * 0.45 * weight;
+                      ud.bones[i].rotation.y = Math.sin(phase + t * Math.PI * 1.6) * (ud.wiggleRotAmp || 0.24) * 0.75 * weight;
                   }
               }
           })
           .repeat(Infinity)
-          .yoyo(true)
+          .onRepeat(()=>{ wiggle.t = 0; })
           .start();
     }
 }
