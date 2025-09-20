@@ -81,6 +81,7 @@ function grabAndThrow(fish, bear) {
     fish.userData.heldWiggle=heldTw;
     const bend1 = new TWEEN.Tween(bear.rotation).to({ x: -0.28 }, 140).easing(easeInOut);
     const prep  = new TWEEN.Tween(arm.rotation).to({ x: -0.6 }, 140).easing(easeInOut);
+    const hold  = new TWEEN.Tween(arm.rotation).to({ x: -0.6 }, 350).easing(easeInOut); // hold pose so fish can wiggle
     const throwTw = new TWEEN.Tween(arm.rotation).to({ x: 1.25 }, 180).easing(easeOut).onStart(()=>{
         hand.updateMatrixWorld(true);
         fish.updateMatrixWorld(true);
@@ -96,5 +97,6 @@ function grabAndThrow(fish, bear) {
         playSFX(sounds.whoosh);
     });
     const recover = new TWEEN.Tween(bear.rotation).to({ x: 0 }, 220).easing(easeOut);
-    bend1.start(); prep.start(); bend1.chain(recover); prep.chain(throwTw);
+    bend1.start(); prep.start(); bend1.chain(recover); 
+    prep.chain(hold); hold.chain(throwTw);
 }
